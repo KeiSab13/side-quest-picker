@@ -75,6 +75,167 @@ header {
   margin-bottom: 10px;
 }
 
+/* Location bar */
+.location-bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 20px;
+  margin-bottom: 4px;
+}
+.location-display {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--bg2);
+  border: 1px solid var(--border2);
+  padding: 10px 14px;
+  font-size: 13px;
+  color: var(--text2);
+  font-family: "Rajdhani", sans-serif;
+}
+.location-icon {
+  font-size: 16px;
+}
+.location-text {
+  flex: 1;
+}
+.location-status {
+  font-size: 10px;
+  color: var(--muted);
+  display: block;
+}
+.gps-btn {
+  background: var(--bg2);
+  border: 1px solid var(--text);
+  color: var(--text);
+  padding: 10px 14px;
+  font-family: "Rajdhani", sans-serif;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  letter-spacing: 0.05em;
+  transition: all 0.15s;
+  white-space: nowrap;
+}
+.gps-btn:hover {
+  background: var(--text);
+  color: #000;
+}
+.gps-btn.loading {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Area picker */
+.area-picker {
+  display: none;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 8px 20px 0;
+}
+.area-picker.show {
+  display: flex;
+}
+.area-chip {
+  padding: 5px 12px;
+  border: 1px solid var(--border2);
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--muted);
+  cursor: pointer;
+  background: var(--bg2);
+  transition: all 0.15s;
+  font-family: "Rajdhani", sans-serif;
+  letter-spacing: 0.04em;
+}
+.area-chip:hover {
+  border-color: var(--text);
+  color: var(--text);
+}
+.area-chip.active {
+  background: var(--text);
+  color: #000;
+  border-color: var(--text);
+}
+
+/* API status badge */
+.api-badge {
+  display: none;
+  align-items: center;
+  gap: 6px;
+  margin: 8px 20px 0;
+  font-size: 11px;
+  color: var(--muted);
+  font-family: "Rajdhani", sans-serif;
+  letter-spacing: 0.04em;
+}
+.api-badge.show {
+  display: flex;
+}
+.api-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--muted);
+  flex-shrink: 0;
+}
+.api-dot.live {
+  background: var(--accent);
+}
+.api-dot.loading {
+  background: var(--text);
+  animation: pulse 1s infinite;
+}
+.api-dot.error {
+  background: var(--border);
+}
+@keyframes pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.3;
+  }
+}
+
+/* Quest selector */
+.quests {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+  padding: 0 20px;
+}
+.quest-log {
+  background: var(--bg);
+  border: 1.5px solid var(--text);
+  padding: 14px 16px;
+  cursor: pointer;
+  text-align: left;
+  transition: all 0.18s;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.quest-log:hover {
+  background: var(--muted);
+}
+.quest-log.active {
+  border-color: var(--accent);
+  background: rgba(130, 209, 115, 0.08);
+}
+.quest-icon {
+  font-size: 22px;
+}
+.quest-label {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text2);
+  display: block;
+}
+
 /* Quest selector */
 .quests {
   display: grid;
