@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <title>we outside</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Rajdhani:wght@300;400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <header>
+      <div class="logo" id="logoDisplay">We <span id="logo">Outside 😝</span></div>
+    </header>
+    <div class="section-intro">
+      <div class="section-title">Where we goin mate</div>
+      <p class="section-description">
+        Pick a vibe, set your budget, spin the wheel.<br></br> SideQuest decides so you
+        don't have to.
+      </p>
+    </div>
+     <div class="section-label">Choose your quest traveller</div>
+     <div class="quests">
+    <button class="quest-log" data-vibe="food" onclick="setVibe(this)">
+      <span class="quest-icon">🍕</span>
+      <div>
+        <span class="quest-label">Pick your food </span>
+      </div>
+    </button>
+     <button class="quest-log" data-vibe="chill" onclick="setVibe(this)">
+      <span class="quest-icon">😌</span>
+      <div>
+        <span class="quest-label">Chill my guy, easyy</span>
+      </div>
+    </button>
+     <button class="quest-log" data-vibe="adventure" onclick="setVibe(this)">
+      <span class="quest-icon">🏃</span>
+      <div>
+        <span class="quest-label">Where we goin </span>
+      </div>
+    </button>
+     <button class="quest-log" data-vibe="all" onclick="setVibe(this)">
+      <div class="quest-icon"> 🎉
+      <div>
+        <span class="quest-label">We outside y'all 😝😝</span>
+      </div>
+    </button>
+
+    <!--budget slider-->
+   <div class="section-label" style="margin-top:24px">Budget per person</div>
+  <div class="budget-wrap">
+    <div class="budget-row">
+      <div class="budget-val" id="budgetDisplay">KSh <span id="budgetNum">500</span></div>
+      <div class="budget-label">per person</div>
+    </div>
+    <input type="range" id="budgetSlider" min="100" max="3000" step="50" value="500" oninput="updateBudget(this.value)">
+    <div class="budget-ticks">
+      <span>KSh 100</span>
+      <span>KSh 1,000</span>
+      <span>KSh 2,000</span>
+      <span>KSh 3,000</span>
+    </div>
+  </div>
+   <div class="section-label" style="margin-top:24px">Leggo 😝😝</div>
+  <div class="spin-wrap">
+    <button class="spin-btn" id="spinBtn" onclick="startSpin()">
+      <span class="spin-icon" id="spinIcon">✦</span>
+      Spin the quest
+    </button>
+  </div>
+
+   <!-- Wheel overlay (shows during spin) -->
+  <div class="section-label" id="wheelLabel" style="display:none;margin-top:24px">Picking your quest...</div>
+  <div class="wheel-overlay" id="wheelOverlay">
+    <div class="wheel-container">
+      <canvas id="wheel" width="240" height="240"></canvas>
+      <div class="wheel-status" id="wheelStatus">Quest comin' up...</div>
+    </div>
+  </div>
+
+  <!-- Result card -->
+  <div class="section-label" id="resultLabel" style="display:none;margin-top:0">Your quest awaits</div>
+  <div class="result-card" id="resultCard">
+    <div class="result-inner">
+      <div class="result-banner">
+        <span style="font-size:16px" id="resultEmoji">🍕</span>
+        <span class="result-banner-text">Quest unlocked</span>
+      </div>
+      <div class="result-body">
+        <div class="result-name" id="resultName">Java House, CBD</div>
+        <div class="result-category">
+          <span id="resultCat">Food</span>
+        </div>
+        <div class="result-desc" id="resultDesc">A classic Nairobi spot for a reason. Great coffee, solid food, always reliable.</div>
+        <div class="result-meta">
+          <div class="meta-pill green">✓ <span id="resultBudget">Within budget</span></div>
+          <div class="meta-pill blue">📍 <span id="resultArea">CBD</span></div>
+        </div>
+        <div class="result-actions">
+          <button class="action-btn primary" onclick="openMaps()">📍 Get directions</button>
+          <button class="action-btn secondary" onclick="spinAgain()">🎲 Try again</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+   <div style="height:20px"></div>
+</div>
+ 
+<!-- BROWSE SCREEN -->
+<div class="screen" id="screen-browse">
+  <div style="padding:20px 20px 0">
+    <div class="logo">Explore <span>Nairobi</span></div>
+    <div style="font-size:13px;color:var(--muted);margin-top:4px">All spots, filtered your way</div>
+  </div>
+  <div class="search-bar" style="margin-top:16px">
+    <span class="search-icon">🔍</span>
+    <input type="text" placeholder="Search spots, areas..." id="searchInput" oninput="filterPlaces()">
+  </div>
+  <div class="filter-chips">
+    <div class="chip active" data-filter="all" onclick="setFilter(this)">All</div>
+    <div class="chip" data-filter="food" onclick="setFilter(this)">🍕 Food</div>
+    <div class="chip" data-filter="chill" onclick="setFilter(this)">😌 Chill</div>
+    <div class="chip" data-filter="adventure" onclick="setFilter(this)">🏃 Adventure</div>
+    <div class="chip" data-filter="randomizer" onclick="setFilter(this)">🎉 Random</div>
+     </div>
+  <div class="places-list" id="placesList"></div>
+  <div class="empty-state" id="emptyState">
+    <div class="empty-state-icon">😶</div>
+    <p>Still got no idea mate? 😭.<br>Try changing the filter or budget.</p>
+  </div>
+  <div style="height:20px"></div>
+</div>
+
+  <nav class="top-nav">
+    <button class="nav-item active" id="nav-home" onclick="switchScreen('home')">
+      <span class="nav-icon">🗺️</span>
+      Quest
+    </button>
+    <button class="nav-item" id="nav-browse" onclick="switchScreen('browse')">
+      <span class="nav-icon">🔍</span>
+      Explore
+    </button>
+    <button class="nav-item" id="nav-about" onclick="switchScreen('about')">
+      <span class="nav-icon">⚡</span>
+      About
+    </button>
+  </nav>
+
+
+<!-- ABOUT SCREEN -->
+<div class="screen" id="screen-about">
+  <div class="about-screen">
+    <div class="logo" style="font-size:22px;margin-bottom:6px">We<span style="color:var(--accent)">Outside 😝</span></div>
+    <div class="phase-badge">⚡ Phase 1 — Solo prototype</div>
+    <h2>Built for the group chat that never decides</h2>
+    <p>"We Outside😝" is for Nairobi squads who spend 45 minutes debating where to eat and then end up at the same place again. Set a vibe, set a budget, hit spin.</p>
+    <p style="color:var(--muted)">This is Phase 1 — a solo prototype with hardcoded Nairobi spots. What's coming next:</p>
+    <div class="coming-soon-list">
+      <div class="coming-item"><span class="coming-item-icon">🌐</span>Live Google Places data for real-time Nairobi spots</div>
+      <div class="coming-item"><span class="coming-item-icon">👥</span>Quest rooms — share a link, your squad votes together</div>
+      <div class="coming-item"><span class="coming-item-icon">🤖</span>AI wildcard — let Claude pick something unexpected</div>
+      <div class="coming-item"><span class="coming-item-icon">📱</span>Android app — install it like a real app</div>
+    </div>
+    <div style="margin-top:24px;padding:16px;background:var(--bg2);border-radius:var(--radius-sm);border:1px solid var(--border)">
+      <div style="font-size:12px;color:var(--muted);margin-bottom:4px">Built with</div>
+      <div style="font-size:13px;color:var(--text)">HTML · CSS · Vanilla JS · 0 frameworks</div>
+    </div>
+  </div>
+</div>
+
+
+
+    <script src="script.js"></script>
+  </body>
+</html>

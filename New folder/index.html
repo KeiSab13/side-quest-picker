@@ -1,0 +1,928 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SideQuest Nairobi</title>
+<style>
+  :root {
+    --bg: #0f0f0f;
+    --bg2: #1a1a1a;
+    --bg3: #242424;
+    --border: rgba(255,255,255,0.08);
+    --border2: rgba(255,255,255,0.14);
+    --text: #f0ede8;
+    --muted: #888580;
+    --accent: #f5a623;
+    --accent2: #e8854a;
+    --green: #3ecf8e;
+    --blue: #4a9eff;
+    --pink: #f06292;
+    --purple: #ab8df5;
+    --radius: 16px;
+    --radius-sm: 10px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    min-height: 100vh;
+    max-width: 480px;
+    margin: 0 auto;
+    padding-bottom: 90px;
+  }
+
+  /* Header */
+  .header {
+    padding: 20px 20px 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .logo {
+    font-size: 18px;
+    font-weight: 700;
+    letter-spacing: -0.5px;
+  }
+  .logo span { color: var(--accent); }
+  .logo-sub { font-size: 11px; color: var(--muted); font-weight: 400; letter-spacing: 0.04em; margin-top: 1px; }
+
+  /* Hero */
+  .hero {
+    padding: 28px 20px 0;
+  }
+  .hero h1 {
+    font-size: 28px;
+    font-weight: 800;
+    line-height: 1.15;
+    letter-spacing: -0.8px;
+  }
+  .hero h1 em { color: var(--accent); font-style: normal; }
+  .hero p {
+    font-size: 14px;
+    color: var(--muted);
+    margin-top: 8px;
+    line-height: 1.5;
+  }
+
+  /* Section label */
+  .section-label {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    color: var(--muted);
+    text-transform: uppercase;
+    padding: 0 20px;
+    margin-top: 28px;
+    margin-bottom: 10px;
+  }
+
+  /* Vibe selector */
+  .vibes {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    padding: 0 20px;
+  }
+  .vibe-btn {
+    background: var(--bg2);
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 14px 16px;
+    cursor: pointer;
+    text-align: left;
+    transition: all 0.18s;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .vibe-btn:hover { background: var(--bg3); border-color: var(--border2); }
+  .vibe-btn.active { border-color: var(--accent); background: rgba(245,166,35,0.08); }
+  .vibe-icon { font-size: 22px; }
+  .vibe-label { font-size: 13px; font-weight: 600; color: var(--text); display: block; }
+  .vibe-sub { font-size: 11px; color: var(--muted); display: block; margin-top: 1px; }
+
+  /* Budget slider */
+  .budget-wrap { padding: 0 20px; }
+  .budget-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 10px;
+  }
+  .budget-val {
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--accent);
+  }
+  .budget-val span { font-size: 13px; font-weight: 400; color: var(--muted); }
+  .budget-label { font-size: 13px; color: var(--muted); }
+
+  input[type="range"] {
+    -webkit-appearance: none;
+    width: 100%;
+    height: 4px;
+    border-radius: 2px;
+    background: var(--border2);
+    outline: none;
+    cursor: pointer;
+  }
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: var(--accent);
+    cursor: pointer;
+    border: 3px solid var(--bg);
+  }
+  .budget-ticks {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 8px;
+    font-size: 10px;
+    color: var(--muted);
+  }
+
+  /* Spin button */
+  .spin-wrap { padding: 0 20px; }
+  .spin-btn {
+    width: 100%;
+    padding: 18px;
+    background: var(--accent);
+    color: #000;
+    border: none;
+    border-radius: var(--radius);
+    font-size: 16px;
+    font-weight: 800;
+    cursor: pointer;
+    letter-spacing: -0.2px;
+    transition: all 0.15s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+  }
+  .spin-btn:hover { background: #e09820; transform: translateY(-1px); }
+  .spin-btn:active { transform: scale(0.98); }
+  .spin-btn.spinning { background: var(--bg3); color: var(--muted); cursor: not-allowed; }
+  .spin-icon { font-size: 20px; display: inline-block; }
+  .spin-icon.anim { animation: spin 0.6s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* Wheel overlay */
+  .wheel-overlay {
+    display: none;
+    padding: 0 20px;
+    margin-top: 0;
+  }
+  .wheel-overlay.show { display: block; }
+  .wheel-container {
+    background: var(--bg2);
+    border: 1px solid var(--border2);
+    border-radius: var(--radius);
+    padding: 20px;
+    text-align: center;
+    margin-bottom: 16px;
+  }
+  canvas#wheel {
+    display: block;
+    margin: 0 auto;
+    max-width: 240px;
+  }
+  .wheel-status {
+    font-size: 13px;
+    color: var(--muted);
+    margin-top: 10px;
+  }
+
+  /* Result card */
+  .result-card {
+    display: none;
+    padding: 0 20px;
+  }
+  .result-card.show { display: block; }
+  .result-inner {
+    background: var(--bg2);
+    border: 1px solid var(--border2);
+    border-radius: var(--radius);
+    overflow: hidden;
+  }
+  .result-banner {
+    background: var(--accent);
+    padding: 12px 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .result-banner-text { font-size: 11px; font-weight: 700; color: #000; text-transform: uppercase; letter-spacing: 0.08em; }
+  .result-body { padding: 18px 16px; }
+  .result-name { font-size: 22px; font-weight: 800; color: var(--text); letter-spacing: -0.5px; line-height: 1.2; }
+  .result-category {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    margin-top: 6px;
+    background: var(--bg3);
+    padding: 3px 10px;
+    border-radius: 20px;
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .result-desc { font-size: 14px; color: var(--muted); margin-top: 12px; line-height: 1.5; }
+  .result-meta {
+    display: flex;
+    gap: 10px;
+    margin-top: 14px;
+    flex-wrap: wrap;
+  }
+  .meta-pill {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 5px 12px;
+    font-size: 12px;
+    color: var(--text);
+  }
+  .meta-pill.green { border-color: rgba(62,207,142,0.3); color: var(--green); }
+  .meta-pill.blue { border-color: rgba(74,158,255,0.3); color: var(--blue); }
+  .result-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-top: 16px;
+  }
+  .action-btn {
+    padding: 12px;
+    border-radius: var(--radius-sm);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    border: none;
+    transition: all 0.15s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+  }
+  .action-btn.primary { background: var(--accent); color: #000; }
+  .action-btn.secondary { background: var(--bg3); color: var(--text); border: 1px solid var(--border2); }
+  .action-btn:hover { opacity: 0.85; }
+
+  /* Place cards list */
+  .places-list { padding: 0 20px; display: flex; flex-direction: column; gap: 10px; }
+  .place-card {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 14px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .place-card:hover { border-color: var(--border2); background: var(--bg3); }
+  .place-emoji { font-size: 26px; flex-shrink: 0; }
+  .place-info { flex: 1; }
+  .place-name { font-size: 14px; font-weight: 600; color: var(--text); }
+  .place-area { font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .place-right { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; flex-shrink: 0; }
+  .place-price {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--accent);
+  }
+  .place-vibe {
+    font-size: 10px;
+    padding: 2px 7px;
+    border-radius: 20px;
+    border: 1px solid var(--border2);
+    color: var(--muted);
+  }
+  .place-vibe.food { color: var(--pink); border-color: rgba(240,98,146,0.3); }
+  .place-vibe.chill { color: var(--blue); border-color: rgba(74,158,255,0.3); }
+  .place-vibe.adventure { color: var(--green); border-color: rgba(62,207,142,0.3); }
+
+  /* Empty state */
+  .empty-state {
+    text-align: center;
+    padding: 40px 20px;
+    color: var(--muted);
+    display: none;
+  }
+  .empty-state.show { display: block; }
+  .empty-state-icon { font-size: 40px; margin-bottom: 10px; }
+  .empty-state p { font-size: 14px; line-height: 1.5; }
+
+  /* Bottom nav */
+  .bottom-nav {
+    position: fixed;
+    bottom: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 100%;
+    max-width: 480px;
+    background: rgba(15,15,15,0.95);
+    backdrop-filter: blur(20px);
+    border-top: 1px solid var(--border);
+    display: flex;
+    padding: 10px 0 20px;
+  }
+  .nav-item {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    cursor: pointer;
+    padding: 6px 0;
+    border: none;
+    background: none;
+    color: var(--muted);
+    transition: color 0.15s;
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 0.04em;
+  }
+  .nav-item.active { color: var(--accent); }
+  .nav-icon { font-size: 20px; }
+
+  /* Toast */
+  .toast {
+    position: fixed;
+    bottom: 90px;
+    left: 50%;
+    transform: translateX(-50%) translateY(20px);
+    background: var(--bg3);
+    border: 1px solid var(--border2);
+    border-radius: 30px;
+    padding: 10px 20px;
+    font-size: 13px;
+    color: var(--text);
+    opacity: 0;
+    transition: all 0.3s;
+    pointer-events: none;
+    white-space: nowrap;
+    z-index: 100;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  /* Screens */
+  .screen { display: none; }
+  .screen.active { display: block; }
+
+  /* Browse screen */
+  .search-bar {
+    padding: 12px 20px;
+    position: relative;
+  }
+  .search-bar input {
+    width: 100%;
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 12px 16px 12px 40px;
+    font-size: 14px;
+    color: var(--text);
+    outline: none;
+    font-family: inherit;
+  }
+  .search-bar input:focus { border-color: var(--border2); }
+  .search-icon { position: absolute; left: 32px; top: 50%; transform: translateY(-50%); color: var(--muted); font-size: 16px; pointer-events: none; }
+  .filter-chips { display: flex; gap: 8px; padding: 0 20px 14px; overflow-x: auto; scrollbar-width: none; }
+  .filter-chips::-webkit-scrollbar { display: none; }
+  .chip {
+    flex-shrink: 0;
+    padding: 6px 14px;
+    border-radius: 20px;
+    border: 1px solid var(--border2);
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--muted);
+    cursor: pointer;
+    background: var(--bg2);
+    transition: all 0.15s;
+    white-space: nowrap;
+  }
+  .chip.active { background: var(--accent); color: #000; border-color: var(--accent); }
+
+  /* About screen */
+  .about-screen { padding: 28px 20px; }
+  .about-screen h2 { font-size: 22px; font-weight: 800; margin-bottom: 8px; }
+  .about-screen p { font-size: 14px; color: var(--muted); line-height: 1.6; margin-bottom: 16px; }
+  .phase-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(245,166,35,0.12);
+    border: 1px solid rgba(245,166,35,0.25);
+    color: var(--accent);
+    padding: 6px 14px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+    margin-bottom: 20px;
+  }
+  .coming-soon-list { display: flex; flex-direction: column; gap: 10px; }
+  .coming-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 14px;
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    font-size: 13px;
+    color: var(--muted);
+  }
+  .coming-item-icon { font-size: 18px; }
+</style>
+</head>
+<body>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<!-- HOME SCREEN -->
+<div class="screen active" id="screen-home">
+  <div class="header">
+    <div>
+      <div class="logo">Side<span>Quest</span></div>
+      <div class="logo-sub">Nairobi</div>
+    </div>
+    <div style="font-size:22px">🗺️</div>
+  </div>
+
+  <div class="hero">
+    <h1>Stop asking.<br><em>Just go.</em></h1>
+    <p>Pick a vibe, set your budget, spin the wheel. SideQuest decides so you don't have to.</p>
+  </div>
+
+  <div class="section-label">What's the vibe?</div>
+  <div class="vibes">
+    <button class="vibe-btn active" data-vibe="food" onclick="setVibe(this)">
+      <span class="vibe-icon">🍽️</span>
+      <div>
+        <span class="vibe-label">Hungry</span>
+        <span class="vibe-sub">Eat something good</span>
+      </div>
+    </button>
+    <button class="vibe-btn" data-vibe="chill" onclick="setVibe(this)">
+      <span class="vibe-icon">☕</span>
+      <div>
+        <span class="vibe-label">Chill</span>
+        <span class="vibe-sub">Relax, no rush</span>
+      </div>
+    </button>
+    <button class="vibe-btn" data-vibe="adventure" onclick="setVibe(this)">
+      <span class="vibe-icon">🏃</span>
+      <div>
+        <span class="vibe-label">Adventure</span>
+        <span class="vibe-sub">Do something</span>
+      </div>
+    </button>
+    <button class="vibe-btn" data-vibe="all" onclick="setVibe(this)">
+      <span class="vibe-icon">🎲</span>
+      <div>
+        <span class="vibe-label">Random</span>
+        <span class="vibe-sub">Surprise me</span>
+      </div>
+    </button>
+  </div>
+
+  <div class="section-label" style="margin-top:24px">Budget per person</div>
+  <div class="budget-wrap">
+    <div class="budget-row">
+      <div class="budget-val" id="budgetDisplay">KSh <span id="budgetNum">500</span></div>
+      <div class="budget-label">max per person</div>
+    </div>
+    <input type="range" id="budgetSlider" min="100" max="3000" step="50" value="500" oninput="updateBudget(this.value)">
+    <div class="budget-ticks">
+      <span>KSh 100</span>
+      <span>KSh 1,000</span>
+      <span>KSh 2,000</span>
+      <span>KSh 3,000</span>
+    </div>
+  </div>
+
+  <div class="section-label" style="margin-top:24px">Let's go</div>
+  <div class="spin-wrap">
+    <button class="spin-btn" id="spinBtn" onclick="startSpin()">
+      <span class="spin-icon" id="spinIcon">✦</span>
+      Spin the quest
+    </button>
+  </div>
+
+  <!-- Wheel overlay (shows during spin) -->
+  <div class="section-label" id="wheelLabel" style="display:none;margin-top:24px">Picking your quest...</div>
+  <div class="wheel-overlay" id="wheelOverlay">
+    <div class="wheel-container">
+      <canvas id="wheel" width="240" height="240"></canvas>
+      <div class="wheel-status" id="wheelStatus">Spinning...</div>
+    </div>
+  </div>
+
+  <!-- Result card -->
+  <div class="section-label" id="resultLabel" style="display:none;margin-top:0">Your quest awaits</div>
+  <div class="result-card" id="resultCard">
+    <div class="result-inner">
+      <div class="result-banner">
+        <span style="font-size:16px" id="resultEmoji">🍽️</span>
+        <span class="result-banner-text">Quest unlocked</span>
+      </div>
+      <div class="result-body">
+        <div class="result-name" id="resultName">Java House, CBD</div>
+        <div class="result-category">
+          <span id="resultCat">Food</span>
+        </div>
+        <div class="result-desc" id="resultDesc">A classic Nairobi spot for a reason. Great coffee, solid food, always reliable.</div>
+        <div class="result-meta">
+          <div class="meta-pill green">✓ <span id="resultBudget">Within budget</span></div>
+          <div class="meta-pill blue">📍 <span id="resultArea">CBD</span></div>
+        </div>
+        <div class="result-actions">
+          <button class="action-btn primary" onclick="openMaps()">📍 Get directions</button>
+          <button class="action-btn secondary" onclick="spinAgain()">🎲 Try again</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div style="height:20px"></div>
+</div>
+
+<!-- BROWSE SCREEN -->
+<div class="screen" id="screen-browse">
+  <div style="padding:20px 20px 0">
+    <div class="logo">Explore <span>Nairobi</span></div>
+    <div style="font-size:13px;color:var(--muted);margin-top:4px">All spots, filtered your way</div>
+  </div>
+  <div class="search-bar" style="margin-top:16px">
+    <span class="search-icon">🔍</span>
+    <input type="text" placeholder="Search spots, areas..." id="searchInput" oninput="filterPlaces()">
+  </div>
+  <div class="filter-chips">
+    <div class="chip active" data-filter="all" onclick="setFilter(this)">All</div>
+    <div class="chip" data-filter="food" onclick="setFilter(this)">🍽️ Food</div>
+    <div class="chip" data-filter="chill" onclick="setFilter(this)">☕ Chill</div>
+    <div class="chip" data-filter="adventure" onclick="setFilter(this)">🏃 Adventure</div>
+    <div class="chip" data-filter="cheap" onclick="setFilter(this)">💸 Under KSh 300</div>
+  </div>
+  <div class="places-list" id="placesList"></div>
+  <div class="empty-state" id="emptyState">
+    <div class="empty-state-icon">😶</div>
+    <p>No spots match that.<br>Try changing the filter or budget.</p>
+  </div>
+  <div style="height:20px"></div>
+</div>
+
+<!-- ABOUT SCREEN -->
+<div class="screen" id="screen-about">
+  <div class="about-screen">
+    <div class="logo" style="font-size:22px;margin-bottom:6px">Side<span style="color:var(--accent)">Quest</span></div>
+    <div class="phase-badge">⚡ Phase 1 — Solo prototype</div>
+    <h2>Built for the group chat that never decides</h2>
+    <p>SideQuest is for Nairobi squads who spend 45 minutes debating where to eat and then end up at the same place again. Set a vibe, set a budget, hit spin.</p>
+    <p style="color:var(--muted)">This is Phase 1 — a solo prototype with hardcoded Nairobi spots. What's coming next:</p>
+    <div class="coming-soon-list">
+      <div class="coming-item"><span class="coming-item-icon">🌐</span>Live Google Places data for real-time Nairobi spots</div>
+      <div class="coming-item"><span class="coming-item-icon">👥</span>Quest rooms — share a link, your squad votes together</div>
+      <div class="coming-item"><span class="coming-item-icon">🤖</span>AI wildcard — let Claude pick something unexpected</div>
+      <div class="coming-item"><span class="coming-item-icon">📱</span>Android app — install it like a real app</div>
+    </div>
+    <div style="margin-top:24px;padding:16px;background:var(--bg2);border-radius:var(--radius-sm);border:1px solid var(--border)">
+      <div style="font-size:12px;color:var(--muted);margin-bottom:4px">Built with</div>
+      <div style="font-size:13px;color:var(--text)">HTML · CSS · Vanilla JS · 0 frameworks</div>
+    </div>
+  </div>
+</div>
+
+<!-- Bottom Nav -->
+<nav class="bottom-nav">
+  <button class="nav-item active" id="nav-home" onclick="switchScreen('home')">
+    <span class="nav-icon">🗺️</span>
+    Quest
+  </button>
+  <button class="nav-item" id="nav-browse" onclick="switchScreen('browse')">
+    <span class="nav-icon">🔍</span>
+    Explore
+  </button>
+  <button class="nav-item" id="nav-about" onclick="switchScreen('about')">
+    <span class="nav-icon">⚡</span>
+    About
+  </button>
+</nav>
+
+<script>
+const SPOTS = [
+  { name:"Java House",         area:"CBD",        cat:"food",      emoji:"☕", price:350,  desc:"Classic Nairobi coffee shop. Great espresso, solid sandwiches, reliable vibes." },
+  { name:"Kaldis Coffee",      area:"Westlands",  cat:"food",      emoji:"🧋", price:280,  desc:"Smooth coffee, good pastries, chill ambience. Great for a slow afternoon." },
+  { name:"Tin Roof Cafe",      area:"Lavington",  cat:"food",      emoji:"🍳", price:600,  desc:"Laid-back brunch spot with a sunny courtyard. The eggs benny are worth it." },
+  { name:"Mama Oliech",        area:"Hurlingham", cat:"food",      emoji:"🐟", price:450,  desc:"Legendary Nairobi fish & ugali. No fuss, just proper Kenyan food done right." },
+  { name:"Artcaffe",           area:"Village Mkt",cat:"food",      emoji:"🥗", price:700,  desc:"Reliable menu, good salads and pastas. Busier on weekends but worth it." },
+  { name:"Nyama Mama",         area:"CBD",        cat:"food",      emoji:"🍲", price:500,  desc:"Modern Kenyan cuisine in a cool setting. Try the Nyama Mama nyama choma." },
+  { name:"Ranalo Foods",       area:"Ngong Rd",   cat:"food",      emoji:"🍛", price:200,  desc:"Proper budget Luo cuisine. Tilapia and ugali for under KSh 250. Unmatched." },
+  { name:"Chicken Inn",        area:"Various",    cat:"food",      emoji:"🍗", price:250,  desc:"The Nairobi classic. Cheap, fast, and everywhere. Sometimes that's exactly what you need." },
+  { name:"Nairobi Street Kitchen", area:"Westlands", cat:"food",  emoji:"🌯", price:300,  desc:"Street food-style spot with a rotating menu. Fun, affordable, always something new." },
+  { name:"K1 Flea Market",     area:"Westlands",  cat:"chill",    emoji:"🛍️", price:100,  desc:"Outdoor vintage market with crafts, art, and food trucks. Great for a Sunday stroll." },
+  { name:"Karura Forest",      area:"Limuru Rd",  cat:"adventure",emoji:"🌲", price:100,  desc:"Huge urban forest with trails, a waterfall, and cycling paths. Entry is KSh 100." },
+  { name:"Uhuru Park",         area:"CBD",        cat:"chill",    emoji:"🌳", price:0,    desc:"Free, central, and genuinely lovely on a sunny day. Bring snacks." },
+  { name:"Village Market",     area:"Gigiri",     cat:"chill",    emoji:"🛒", price:150,  desc:"Open-air mall with a Friday market, fountains, and good food courts." },
+  { name:"Nairobi National Park", area:"Lang'ata", cat:"adventure",emoji:"🦁", price:800, desc:"Real safari from the city. Lions with a Nairobi skyline backdrop. Genuinely surreal." },
+  { name:"iMax Cinema",        area:"Westgate",   cat:"chill",    emoji:"🎬", price:600,  desc:"Biggest screen in Nairobi. Worth it for action movies. Book ahead on weekends." },
+  { name:"Go Kart Ruiru",      area:"Ruiru",      cat:"adventure",emoji:"🏎️", price:1200, desc:"Outdoor go-kart track. Bring a squad — way more fun competitive." },
+  { name:"Nairobi Gallery",    area:"CBD",        cat:"chill",    emoji:"🖼️", price:200,  desc:"Rotating art exhibitions in a colonial-era building. Underrated and usually quiet." },
+  { name:"Blankets & Wine",    area:"Various",    cat:"adventure",emoji:"🎵", price:1500, desc:"Monthly outdoor music festival. Check the date — when it's on, it's unmissable." },
+  { name:"The Junction Mall",  area:"Ngong Rd",   cat:"chill",    emoji:"🏬", price:200,  desc:"Easy hangout spot. Good food court, cinemas, and an outdoor area." },
+  { name:"Ngong Hills",        area:"Ngong",      cat:"adventure",emoji:"⛰️", price:150,  desc:"Hike to the hills for Rift Valley views that'll shut everyone up. Go early." },
+  { name:"Westgate Mall",      area:"Westlands",  cat:"chill",    emoji:"☕", price:300,  desc:"Good mix of cafes and restaurants. Nice outdoor seating on the ground floor." },
+  { name:"The Hub",            area:"Karen",      cat:"chill",    emoji:"🌿", price:400,  desc:"Karen's premium mall. Laid-back, green, and not overcrowded. Good sushi here." },
+];
+
+let selectedVibe = 'food';
+let currentBudget = 500;
+let currentFilter = 'all';
+let currentResult = null;
+
+function setVibe(btn) {
+  document.querySelectorAll('.vibe-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  selectedVibe = btn.dataset.vibe;
+}
+
+function updateBudget(val) {
+  currentBudget = parseInt(val);
+  document.getElementById('budgetNum').textContent = Number(val).toLocaleString();
+}
+
+function getFilteredSpots() {
+  return SPOTS.filter(s => {
+    const vibeMatch = selectedVibe === 'all' || s.cat === selectedVibe;
+    const budgetMatch = s.price <= currentBudget;
+    return vibeMatch && budgetMatch;
+  });
+}
+
+function startSpin() {
+  const filtered = getFilteredSpots();
+  if (filtered.length === 0) {
+    showToast('No spots match your vibe + budget. Try raising the budget!');
+    return;
+  }
+
+  const btn = document.getElementById('spinBtn');
+  const icon = document.getElementById('spinIcon');
+  btn.classList.add('spinning');
+  btn.textContent = '';
+  btn.appendChild(icon);
+  btn.append(' Finding your quest...');
+  icon.classList.add('anim');
+
+  document.getElementById('resultCard').classList.remove('show');
+  document.getElementById('resultLabel').style.display = 'none';
+  document.getElementById('wheelLabel').style.display = 'block';
+  document.getElementById('wheelOverlay').classList.add('show');
+
+  drawWheel(filtered);
+  spinWheel(filtered, () => {
+    btn.classList.remove('spinning');
+    icon.classList.remove('anim');
+    btn.innerHTML = '<span class="spin-icon">✦</span> Spin again';
+
+    document.getElementById('wheelOverlay').classList.remove('show');
+    document.getElementById('wheelLabel').style.display = 'none';
+
+    showResult(currentResult);
+  });
+}
+
+function drawWheel(spots) {
+  const canvas = document.getElementById('wheel');
+  const ctx = canvas.getContext('2d');
+  const cx = 120, cy = 120, r = 110;
+  const slice = (2 * Math.PI) / Math.min(spots.length, 8);
+  const colors = ['#f5a623','#e8854a','#3ecf8e','#4a9eff','#ab8df5','#f06292','#f5c842','#5ce6c0'];
+  const display = spots.slice(0, 8);
+
+  ctx.clearRect(0, 0, 240, 240);
+  display.forEach((s, i) => {
+    ctx.beginPath();
+    ctx.moveTo(cx, cy);
+    ctx.arc(cx, cy, r, i * slice, (i+1) * slice);
+    ctx.closePath();
+    ctx.fillStyle = colors[i % colors.length];
+    ctx.fill();
+    ctx.strokeStyle = '#0f0f0f';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.rotate(i * slice + slice / 2);
+    ctx.textAlign = 'right';
+    ctx.fillStyle = '#000';
+    ctx.font = 'bold 11px -apple-system,sans-serif';
+    const label = s.name.length > 12 ? s.name.slice(0, 12) + '…' : s.name;
+    ctx.fillText(label, r - 8, 4);
+    ctx.restore();
+  });
+
+  ctx.beginPath();
+  ctx.arc(cx, cy, 22, 0, 2 * Math.PI);
+  ctx.fillStyle = '#0f0f0f';
+  ctx.fill();
+  ctx.strokeStyle = '#333';
+  ctx.lineWidth = 2;
+  ctx.stroke();
+
+  ctx.fillStyle = '#f5a623';
+  ctx.font = 'bold 16px -apple-system,sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText('✦', cx, cy + 6);
+}
+
+let spinAngle = 0;
+function spinWheel(spots, done) {
+  const canvas = document.getElementById('wheel');
+  const ctx = canvas.getContext('2d');
+  const cx = 120, cy = 120, r = 110;
+  const colors = ['#f5a623','#e8854a','#3ecf8e','#4a9eff','#ab8df5','#f06292','#f5c842','#5ce6c0'];
+  const display = spots.slice(0, 8);
+  const slice = (2 * Math.PI) / display.length;
+
+  const totalSpins = (Math.random() * 4 + 5) * 2 * Math.PI;
+  const duration = 2800;
+  const start = performance.now();
+  const startAngle = spinAngle;
+
+  function easeOut(t) { return 1 - Math.pow(1 - t, 3); }
+
+  function frame(now) {
+    const elapsed = now - start;
+    const progress = Math.min(elapsed / duration, 1);
+    const angle = startAngle + totalSpins * easeOut(progress);
+    spinAngle = angle;
+
+    ctx.clearRect(0, 0, 240, 240);
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.rotate(angle);
+    ctx.translate(-cx, -cy);
+
+    display.forEach((s, i) => {
+      ctx.beginPath();
+      ctx.moveTo(cx, cy);
+      ctx.arc(cx, cy, r, i * slice, (i+1) * slice);
+      ctx.closePath();
+      ctx.fillStyle = colors[i % colors.length];
+      ctx.fill();
+      ctx.strokeStyle = '#0f0f0f';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate(i * slice + slice / 2);
+      ctx.textAlign = 'right';
+      ctx.fillStyle = '#000';
+      ctx.font = 'bold 11px -apple-system,sans-serif';
+      const label = s.name.length > 12 ? s.name.slice(0, 12) + '…' : s.name;
+      ctx.fillText(label, r - 8, 4);
+      ctx.restore();
+    });
+    ctx.restore();
+
+    ctx.beginPath();
+    ctx.arc(cx, cy, 22, 0, 2 * Math.PI);
+    ctx.fillStyle = '#0f0f0f';
+    ctx.fill();
+    ctx.strokeStyle = '#333';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    ctx.fillStyle = '#f5a623';
+    ctx.font = 'bold 16px -apple-system,sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('✦', cx, cy + 6);
+
+    ctx.beginPath();
+    ctx.moveTo(cx + r - 10, cy - 8);
+    ctx.lineTo(cx + r + 10, cy);
+    ctx.lineTo(cx + r - 10, cy + 8);
+    ctx.closePath();
+    ctx.fillStyle = '#f5a623';
+    ctx.fill();
+
+    if (progress < 1) {
+      requestAnimationFrame(frame);
+    } else {
+      const norm = ((2 * Math.PI) - (angle % (2 * Math.PI))) % (2 * Math.PI);
+      const winIndex = Math.floor(norm / slice) % display.length;
+      currentResult = display[winIndex];
+      done();
+    }
+  }
+
+  requestAnimationFrame(frame);
+}
+
+function showResult(spot) {
+  document.getElementById('resultEmoji').textContent = spot.emoji;
+  document.getElementById('resultName').textContent = spot.name;
+  document.getElementById('resultCat').textContent = spot.cat.charAt(0).toUpperCase() + spot.cat.slice(1);
+  document.getElementById('resultDesc').textContent = spot.desc;
+  document.getElementById('resultArea').textContent = spot.area;
+  document.getElementById('resultBudget').textContent = spot.price === 0 ? 'Free entry' : `~KSh ${spot.price.toLocaleString()}`;
+  document.getElementById('resultLabel').style.display = 'block';
+  document.getElementById('resultCard').classList.add('show');
+
+  document.getElementById('resultCard').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+
+function spinAgain() {
+  document.getElementById('resultCard').classList.remove('show');
+  document.getElementById('resultLabel').style.display = 'none';
+  startSpin();
+}
+
+function openMaps() {
+  if (!currentResult) return;
+  const q = encodeURIComponent(currentResult.name + ' Nairobi');
+  window.open(`https://maps.google.com/?q=${q}`, '_blank');
+}
+
+function switchScreen(name) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('screen-' + name).classList.add('active');
+  document.getElementById('nav-' + name).classList.add('active');
+  if (name === 'browse') renderPlaces();
+}
+
+function renderPlaces() {
+  const query = (document.getElementById('searchInput')?.value || '').toLowerCase();
+  const list = document.getElementById('placesList');
+  const empty = document.getElementById('emptyState');
+
+  const filtered = SPOTS.filter(s => {
+    const matchFilter = currentFilter === 'all' ? true
+      : currentFilter === 'cheap' ? s.price < 300
+      : s.cat === currentFilter;
+    const matchSearch = !query || s.name.toLowerCase().includes(query) || s.area.toLowerCase().includes(query);
+    return matchFilter && matchSearch;
+  });
+
+  list.innerHTML = '';
+  if (filtered.length === 0) {
+    empty.classList.add('show');
+    return;
+  }
+  empty.classList.remove('show');
+
+  filtered.forEach(s => {
+    const card = document.createElement('div');
+    card.className = 'place-card';
+    card.innerHTML = `
+      <div class="place-emoji">${s.emoji}</div>
+      <div class="place-info">
+        <div class="place-name">${s.name}</div>
+        <div class="place-area">${s.area}</div>
+      </div>
+      <div class="place-right">
+        <div class="place-price">${s.price === 0 ? 'Free' : 'KSh ' + s.price.toLocaleString()}</div>
+        <div class="place-vibe ${s.cat}">${s.cat}</div>
+      </div>
+    `;
+    card.onclick = () => {
+      currentResult = s;
+      switchScreen('home');
+      setTimeout(() => showResult(s), 100);
+    };
+    list.appendChild(card);
+  });
+}
+
+function filterPlaces() { renderPlaces(); }
+
+function setFilter(el) {
+  document.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+  el.classList.add('active');
+  currentFilter = el.dataset.filter;
+  renderPlaces();
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 3000);
+}
+</script>
+</body>
+</html>
